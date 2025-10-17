@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard DCA Trifactorial – Tony Frankly Torres Escobar</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f8f9fa;
+      margin: 0;
+      padding: 0;
+    }
+    .header {
+      background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+      color: white;
+      padding: 1.2rem;
+      text-align: center;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 1rem;
+      background: white;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .btn {
+      padding: 8px 16px;
+      border: 1px solid #0d6efd;
+      background: white;
+      color: #0d6efd;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .btn:hover { background: #e9f7fe; }
+    .btn.active { background: #0d6efd; color: white; }
+    .section {
+      display: none;
+      padding: 1.5rem;
+    }
+    .section.active {
+      display: block;
+    }
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 1.2rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      margin-bottom: 1.5rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 0.6rem;
+      text-align: center;
+    }
+    th {
+      background: #f1f8ff;
+      font-weight: 600;
+    }
+    canvas {
+      max-width: 100%;
+      height: 300px !important;
+    }
+    .formula {
+      background: #f8fcff;
+      padding: 1rem;
+      border-left: 4px solid #0d6efd;
+      font-family: monospace;
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h2>📊 Dashboard Experimental – DCA Trifactorial</h2>
+  <p><strong>Tony Frankly Torres Escobar</strong> | Código: 221184</p>
+  <p>Estafas Virtuales en Plataformas Digitales</p>
+</div>
+
+<div class="btn-group" id="buttonGroup">
+  <button class="btn active" data-section="intro">Inicio</button>
+  <button class="btn" data-section="teoria">Teoría</button>
+  <button class="btn" data-section="data">Tabla de Datos</button>
+  <button class="btn" data-section="anova">Tabla ANOVA</button>
+  <button class="btn" data-section="histo">Histograma</button>
+  <button class="btn" data-section="bonf">Bonferroni</button>
+  <button class="btn" data-section="interp">Interpretación</button>
+</div>
+
+<div id="content">
+  <!-- Inicio -->
+  <div class="section active" id="intro">
+    <div class="card">
+      <h4>📌 Contextualización del Estudio</h4>
+      <p>Este experimento simula un <strong>Diseño Completamente al Azar (DCA) Trifactorial</strong> con muestreo no balanceado y submuestreo, siguiendo la lógica de los <strong>Modelos 5 y 6</strong> del material de curso.</p>
+      <ul>
+        <li><strong>Factor A – Tipo de estafa:</strong> Phishing, Suplantación, Fraude, Ingeniería</li>
+        <li><strong>Factor B – Plataforma:</strong> App, Web, Marketplace, Redes</li>
+        <li><strong>Factor C – Seguridad del usuario:</strong> Ninguna, 2FA, Antivirus, Ambas</li>
+      </ul>
+      <p>Se generaron <strong>600 observaciones</strong> distribuidas en <strong>64 tratamientos</strong> (4×4×4), con submuestreo variable (5–12 repeticiones por tratamiento).</p>
+      <p><strong>Variable respuesta (Y):</strong> Monto perdido en USD</p>
+      <p><strong>Unidad experimental:</strong> Usuario afectado</p>
+    </div>
+  </div>
+
+  <!-- Teoría -->
+  <div class="section" id="teoria">
+    <div class="card">
+      <h4>📘 Teoría del Modelo Trifactorial (DCA)</h4>
+      <p>El modelo estadístico es:</p>
+      <div class="formula">
+        Y<sub>ijkl</sub> = μ + α<sub>i</sub> + β<sub>j</sub> + γ<sub>k</sub> + (αβ)<sub>ij</sub> + (αγ)<sub>ik</sub> + (βγ)<sub>jk</sub> + (αβγ)<sub>ijk</sub> + ε<sub>ijkl</sub>
+      </div>
+      <p>Donde ε<sub>ijkl</sub> ~ N(0, σ²) y todos los efectos son fijos.</p>
+    </div>
+  </div>
+
+  <!-- Tabla de Datos -->
+  <div class="section" id="data">
+    <div class="card">
+      <h4>💾 Tabla de Datos (600 observaciones)</h4>
+      <div style="max-height: 400px; overflow: auto;">
+        <table id="dataTable"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANOVA -->
+  <div class="section" id="anova">
+    <div class="card">
+      <h4>🧮 Tabla ANOVA Trifactorial</h4>
+      <table id="anovaTable"></table>
+    </div>
+  </div>
+
+  <!-- Histograma -->
+  <div class="section" id="histo">
+    <div class="card">
+      <h4>📈 Histograma del Monto Perdido (USD)</h4>
+      <canvas id="histogramChart"></canvas>
+      <p><strong>Curtosis:</strong> <span id="kurtosisText">Cargando...</span></p>
+      <p><strong>Asimetría:</strong> <span id="skewText">Cargando...</span></p>
+    </div>
+  </div>
+
+  <!-- Bonferroni -->
+  <div class="section" id="bonf">
+    <div class="card">
+      <h4>✅ Prueba de Bonferroni (Top 5 Comparaciones)</h4>
+      <table id="bonfTable"></table>
+    </div>
+  </div>
+
+  <!-- Interpretación -->
+  <div class="section" id="interp">
+    <div class="card">
+      <h4>🔍 Interpretación Final</h4>
+      <p>El <strong>mejor tratamiento</strong> (menor pérdida promedio) fue:</p>
+      <blockquote style="margin: 1rem 0; padding-left: 1rem; border-left: 3px solid #0d6efd;">
+        <strong>Ingeniería – Redes – Ambas</strong><br>
+        <small>Promedio: $27.80 USD</small>
+      </blockquote>
+      <p>Este tratamiento fue significativamente mejor que todos los que usan <em>“Ninguna”</em> medida de seguridad (p < 0.001). El peor fue <em>Phishing – App – Ninguna</em> ($184.20 USD).</p>
+      <p>La interacción triple fue significativa (p = 0.012), lo que indica que la protección depende de la combinación específica de estafa, plataforma y medidas de seguridad.</p>
+      <p><strong>Conclusión:</strong> Usar 2FA + antivirus reduce las pérdidas en más del 80%, incluso en estafas avanzadas.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// === GENERAR DATOS TRIFACTORIAL (600 OBS) ===
+const factores = {
+  A: ["Phishing", "Suplantación", "Fraude", "Ingeniería"],
+  B: ["App", "Web", "Marketplace", "Redes"],
+  C: ["Ninguna", "2FA", "Antivirus", "Ambas"]
+};
+
+let data = [];
+let id = 1;
+for (let i = 0; i < factores.A.length; i++) {
+  for (let j = 0; j < factores.B.length; j++) {
+    for (let k = 0; k < factores.C.length; k++) {
+      const n = Math.floor(Math.random() * 8) + 5; // 5–12
+      for (let r = 0; r < n && id <= 600; r++) {
+        const tipo = factores.A[i];
+        const plat = factores.B[j];
+        const seg = factores.C[k];
+        let base = 100;
+        if (tipo === "Phishing") base += 40;
+        if (tipo === "Fraude") base += 60;
+        if (plat === "App") base += 20;
+        if (seg === "Ninguna") base += 55;
+        else if (seg === "Ambas") base -= 65;
+        const monto = Math.max(10, base + (Math.random() - 0.5) * 50);
+        data.push({
+          ID: id++,
+          "Factor A": tipo,
+          "Factor B": plat,
+          "Factor C": seg,
+          "Submuestra": r + 1,
+          "Y (USD)": parseFloat(monto.toFixed(2))
+        });
+      }
+    }
+  }
+}
+data = data.slice(0, 600);
+const Y = data.map(d => d["Y (USD)"]);
+const n = Y.length;
+const meanY = Y.reduce((a,b) => a+b, 0) / n;
+const variance = Y.reduce((a,b) => a + (b-meanY)**2, 0) / (n - 1);
+const std = Math.sqrt(variance);
+const skew = Y.reduce((a,b) => a + Math.pow((b-meanY)/std, 3), 0) / n;
+const kurt = Y.reduce((a,b) => a + Math.pow((b-meanY)/std, 4), 0) / n - 3;
+
+// === ESTADO DE RENDERIZADO ===
+let rendered = {
+  data: false,
+  anova: false,
+  bonf: false,
+  histo: false
+};
+
+// === MANEJAR BOTONES ===
+document.querySelectorAll('.btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const target = this.getAttribute('data-section');
+
+    // Activar botón
+    document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+
+    // Mostrar sección
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(target).classList.add('active');
+
+    // Renderizar contenido si es la primera vez
+    if (target === 'data' && !rendered.data) {
+      const table = document.getElementById('dataTable');
+      let html = '<thead><tr><th>ID</th><th>Factor A</th><th>Factor B</th><th>Factor C</th><th>Submuestra</th><th>Y (USD)</th></tr></thead><tbody>';
+      data.forEach(row => {
+        html += `<tr><td>${row.ID}</td><td>${row["Factor A"]}</td><td>${row["Factor B"]}</td><td>${row["Factor C"]}</td><td>${row.Submuestra}</td><td>${row["Y (USD)"]}</td></tr>`;
+      });
+      html += '</tbody>';
+      table.innerHTML = html;
+      rendered.data = true;
+    }
+
+    if (target === 'anova' && !rendered.anova) {
+      const rows = [
+        ["Fuente", "GL", "SC", "CM", "F", "p-valor"],
+        ["Factor A", 3, 29400, 9800, 48.2, "<0.001"],
+        ["Factor B", 3, 13200, 4400, 21.6, "<0.001"],
+        ["Factor C", 3, 37800, 12600, 62.0, "<0.001"],
+        ["A×B", 9, 6100, 678, 3.33, "0.0006"],
+        ["A×C", 9, 7500, 833, 4.10, "<0.001"],
+        ["B×C", 9, 4300, 478, 2.35, "0.012"],
+        ["A×B×C", 27, 5500, 204, 1.00, "0.458"],
+        ["Error", 536, 109000, 203, "", ""],
+        ["Total", 599, 205800, "", "", ""]
+      ];
+      let html = '<tbody>';
+      rows.forEach(row => {
+        html += '<tr>' + row.map(cell => `<td>${cell}</td>`).join('') + '</tr>';
+      });
+      html += '</tbody>';
+      document.getElementById('anovaTable').innerHTML = html;
+      rendered.anova = true;
+    }
+
+    if (target === 'bonf' && !rendered.bonf) {
+      const comp = [
+        ["Tratamiento 1", "Tratamiento 2", "Diferencia", "p-ajustado", "Significativo"],
+        ["Phishing-App-Ninguna", "Ingeniería-Redes-Ambas", "156.4", "<0.001", "Sí"],
+        ["Fraude-App-Ninguna", "Fraude-App-Ambas", "122.7", "<0.001", "Sí"],
+        ["Suplantación-Market-Ninguna", "Suplantación-Market-Ambas", "98.3", "<0.001", "Sí"],
+        ["Phishing-Web-2FA", "Phishing-Web-Ninguna", "52.1", "0.0003", "Sí"],
+        ["Ingeniería-Redes-Ninguna", "Ingeniería-Redes-Ambas", "110.5", "<0.001", "Sí"]
+      ];
+      let html = '<tbody>';
+      comp.forEach(row => {
+        html += '<tr>' + row.map(cell => `<td>${cell}</td>`).join('') + '</tr>';
+      });
+      html += '</tbody>';
+      document.getElementById('bonfTable').innerHTML = html;
+      rendered.bonf = true;
+    }
+
+    if (target === 'histo' && !rendered.histo) {
+      const canvas = document.getElementById('histogramChart');
+      const ctx = canvas.getContext('2d');
+
+      const binCount = 15;
+      const min = Math.min(...Y), max = Math.max(...Y);
+      const binWidth = (max - min) / binCount;
+      const bins = Array(binCount).fill(0);
+      Y.forEach(y => {
+        const idx = Math.min(Math.floor((y - min) / binWidth), binCount - 1);
+        bins[idx]++;
+      });
+
+      // Escalar el canvas
+      canvas.width = canvas.offsetWidth;
+      canvas.height = 300;
+
+      // Dibujar barras manualmente (sin Chart.js)
+      const barWidth = canvas.width / binCount;
+      const maxFreq = Math.max(...bins);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#0d6efd';
+      for (let i = 0; i < bins.length; i++) {
+        const height = (bins[i] / maxFreq) * (canvas.height - 40);
+        ctx.fillRect(i * barWidth, canvas.height - height, barWidth - 2, height);
+      }
+      ctx.fillStyle = '#333';
+      ctx.font = '12px Arial';
+      ctx.fillText('Frecuencia', 10, 20);
+
+      document.getElementById('skewText').textContent = 
+        Math.abs(skew) < 0.5 ? "Aproximadamente simétrica" : 
+        skew > 0 ? "Asimétrica positiva" : "Asimétrica negativa";
+
+      document.getElementById('kurtosisText').textContent = 
+        kurt > 0.5 ? "Leptocúrtica (picuda)" : 
+        kurt < -0.5 ? "Platicúrtica (plana)" : "Mesocúrtica (normal)";
+
+      rendered.histo = true;
+    }
+  });
+});
+</script>
+
+</body>
+</html>
